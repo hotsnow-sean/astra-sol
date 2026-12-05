@@ -409,6 +409,7 @@ const manifest = {
   format: 'source',
   id: PLUGIN_ID,
   name: '阿星与小太阳',
+  author: 'hotsnow',
   description: '阿星（Astra）与小太阳（Sol）四套插画主题，外加一只坐在输入框边上的 Q 版小太阳。',
   version: JSON.parse(readFileSync(join(pkg, 'extension.json'), 'utf8')).version,
   apiVersion: 4,
