@@ -85,11 +85,11 @@
 package/            插件包（构建与安装都以这层为根）
   extension.json      清单：主题、命令、菜单、设置
   themes/<id>.json    四套主题外观（生成物）
-  assets/<id>.png     插画的补齐版，作为 window 材质（生成物）
+  assets/<id>.png     插画，与 art/ 逐字节相同（由 gen.mjs 复制）
   src/entry.ts        入口：注入 Q 版助手的样式
   src/pet-image.ts    内嵌的角色素材（生成物）
   lexora.d.ts         宿主 API 类型（从宿主复制，供编译用）
-art/                原始生成图（补白、抠图之前）
+art/                原始生成图（四套插画素材与 Q 版助手素材）
 tools/              生成器与校验脚本，故意放在包外
 ```
 
@@ -98,8 +98,7 @@ tools/              生成器与校验脚本，故意放在包外
 ## 开发
 
 ```bash
-# 从 art/ 的原始图生成补齐版 → 采样配色 → 写回 themes/ 与 extension.json
-node tools/pad.mjs          # 补齐左侧留白（让 cover 能把人物推到边上）
+# 从 art/ 的原始图生成主题与清单（素材被逐字节复制进包）
 node tools/gen.mjs          # 生成主题与清单
 node tools/gen.mjs --hist   # 顺带打印画面色相分布，调色时用
 
@@ -108,13 +107,20 @@ node --experimental-strip-types tools/entry-check.mjs light   # 用桩上下文�
 node --experimental-strip-types tools/entry-check.mjs dark    # 顺带验证深色压暗分支
 ```
 
-从 `art/` 冷启动重跑上面两步，产出的四张素材与四套主题、清单与仓库里的逐字节一致——换句话说，改图只需换 `art/` 再重跑，不用动任何代码。
+一条命令就能得到与仓库一致的产物：`gen.mjs` 把 `art/` 里的图**逐字节**复制到 `package/assets/`，再从图里采样配色。改图只需换 `art/` 再重跑。
 
 改清单要改 `tools/gen.mjs`——它负责生成 `extension.json`，手改会被覆盖。
 
 `tools/` 必须在包外：`format: source` 的包会扫描包内所有 `.ts`/`.mjs`，生成器放进去会被当成源码入口而拒绝构建。
 
 构建产物用 `dist/`，不入库；发版时把 `.lexora-extension` 挂到 GitHub Release。
+
+## 已知限制
+
+- 插画是 1536×1024（3:2）位图，作为 `workbench.workspace` 的 `cover` 材质：工作区比 3:2 **窄**时按高铺满、横向裁切（人物贴右）；比 3:2 **宽**时改按宽铺满，纵向会被裁掉一些（宽高比 1.9 时约 20%，上下各 10%），可能切到人物头顶或脚。想救就调 `materials` 里那个材质的 `position` 第二位。
+- 曾经用过左侧补白的加宽素材（想把人物推得更靠右），但在不同窗口尺寸与四套主题下实测都看不出区别，而每张图多花约 0.4MB，已移除。
+- 插画固定铺满工作区，不会随侧栏宽度移动人物位置。
+- 没有自动切换：四套主题需要手动选择。
 
 ## 许可
 

@@ -1,15 +1,24 @@
 // Builds the astra-sol theme documents from the four paintings.
 //
-//   node tools/gen.mjs [--src <painting dir>]
+//   node tools/gen.mjs [--hist]
 //
-// Two things are measured from each painting instead of being hard-coded, so
+// art/<id>.png is copied to package/assets/<id>.png byte-for-byte first (the
+// package needs the images, and re-encoding them only loses quality). Two things
+// are then measured from each painting instead of being hard-coded, so
 // regenerating the art only needs a re-run:
 //   * paper  — the mean colour of the empty left strip, which is what the
 //              interface sits on;
 //   * accent — the mean of the most saturated greenish pixels on the right,
 //              where the figure is.
 // Everything else is derived from those two.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
+//
+// The paintings are used as generated, with no padding. An earlier version
+// widened them on the left to move the figure toward the window edge; that only
+// did anything when the workspace was wider than the artwork's 3:2, and it cost
+// ~2MB per image plus a flat band of fake paper that appeared on ultra-wide
+// layouts. Measured on a real window at every size and theme: no visible
+// difference. See README for what an unpadded image does on a very wide pane.
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
@@ -366,6 +375,10 @@ const contributes = []
 const measured = []
 
 for (const spec of THEMES) {
+  // The package needs the paintings itself; copy them in unchanged so the
+  // shipped bytes are exactly what came out of the image model.
+  mkdirSync(join(pkg, 'assets'), { recursive: true })
+  copyFileSync(join(root, 'art', spec.asset), join(pkg, 'assets', spec.asset))
   const img = decodePng(join(pkg, 'assets', spec.asset))
   const { paper, accent, hue, accentSamples } = sample(img)
   measured.push({ id: spec.id, paper, accent, accentSamples })
@@ -376,12 +389,10 @@ for (const spec of THEMES) {
     shape: { radius: { micro: 5, icon: 5, control: 7, menu: 9, 'menu-item': 5 } },
     motion: { 'state-duration': 140 },
     welcome: { text: { 'zh-CN': spec.welcome.zh, 'en-US': spec.welcome.en } },
-    // Full-window immersion: the painting spans the whole client window, so it
-    // does not slide under the transcript when the right panel opens. The
-    // figure is pushed to the edge by padding the source on the left (cover
-    // cannot offset horizontally unless the image is wider than the window),
-    // and readability comes from a paper gradient inside this same material —
-    // one layer instead of a stack of translucent surfaces.
+    // Full-window immersion: the painting fills the workspace with `cover` and
+    // is right-aligned, so the figure sits at the pane's right edge and the
+    // paper on the left is what the interface sits on. One material, no
+    // translucent surface stack.
     materials: [
       { anchor: 'window', color: paper },
       {

@@ -42,13 +42,13 @@
 ```
 extension.json     清单：4 条 themes 声明
 themes/<id>.json   每套主题的外观（生成物）
-assets/<id>.png    插画原图，作为 window 材质（生成物）
+assets/<id>.png    插画，与 art/ 逐字节相同（由 gen.mjs 复制）
 ```
 
-`themes/` 和 `extension.json` 都由 `tools/gen.mjs` 生成，不要手改：
+`themes/`、`assets/` 和 `extension.json` 都由 `tools/gen.mjs` 生成，不要手改：
 
 ```
-node tools/gen.mjs                     # 用 assets/ 里的图重新生成
+node tools/gen.mjs                     # 用 art/ 里的图重新生成（含素材复制）
 node tools/gen.mjs --hist              # 顺带打印画面色相分布，调色时用
 ```
 
@@ -90,13 +90,14 @@ node --experimental-strip-types tools/entry-check.mjs dark    # 顺带验证深�
 ## 已验证 / 未验证
 
 - ✅ 清单构建通过；样式注入逻辑用桩上下文实际跑过（`tools/entry-check.mjs`）。
-- ✅ 从 `art/` 冷启动重跑 `tools/pad.mjs` + `tools/gen.mjs`，四张素材与四套主题 + 清单逐字节一致（可复现）。
+- ✅ 从 `art/` 冷启动只跑 `tools/gen.mjs`（素材逐字节复制 + 采样配色），四张素材与四套主题 + 清单可复现。
 - ✅ 四套主题各覆盖 111 个 `ThemeColor` 键，无未知键、无非法值。
 - ⚠️ 实际观感未自测：CSS 位置靠宿主 DOM 的 class（`.desktop-chat-composer`、`.desktop-chat-page.is-empty`、`__header.has-welcome`），这些是子串匹配，不会出现在编译错误里，**升级宿主后要复查**。
 
 ## 已知限制
 
-- 插画是 1536×1024 位图，在很宽的窗口上会放大；水彩风格尚能接受，若追求锐利需要更大尺寸的原图。
-- 插画固定铺满窗口，不会随侧栏宽度移动人物位置。若人物被右侧面板压住，可调 `materials[0].position` 的百分比。
+- 插画是 1536×1024（3:2），作为 `workbench.workspace` 的 `cover` 材质：工作区比 3:2 窄时按高铺满、横向裁切（人物贴右）；比 3:2 宽时改按宽铺满，纵向会被裁（宽高比 1.9 时约 20%，上下各 10%），可能切到人物头顶或脚。想救就调该材质的 `position` 第二位。
+- 曾经用过左侧补白的加宽素材（想把人物推得更靠右），但在不同窗口尺寸与四套主题下实测都看不出区别，而每张图多花约 0.4MB，已移除。
+- 插画固定铺满工作区，不会随侧栏宽度移动人物位置。
 - 没有自动切换：四套主题需要手动选择。小克主题那套的时段调度没有搬过来。
 - Q 版助手不可点击：CSS 伪元素不接收点击。要可点击得回到挂载视图，代价是位置要靠猜。

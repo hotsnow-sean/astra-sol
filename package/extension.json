@@ -5,7 +5,7 @@
   "name": "阿星与小太阳",
   "author": "hotsnow",
   "description": "阿星（Astra）与小太阳（Sol）四套插画主题，外加一只坐在输入框边上的 Q 版小太阳。",
-  "version": "5.2.4",
+  "version": "5.2.7",
   "apiVersion": 4,
   "engines": {
     "lexora": ">=0.24.0"

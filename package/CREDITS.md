@@ -8,7 +8,7 @@
 - 角色设定：本项目原创
   - **阿星（Astra）**：绿长发、花冠、成人比例；场景为温室午后与星空夜
   - **小太阳（Sol）**：Q 版绿短发、开衫、白花发夹；场景为书架晨光与灯下夜读
-- 原始尺寸 1536×1024；`package/assets/` 里是补齐左侧留白后的版本（见 `tools/pad.mjs`）
+- 原始尺寸 1536×1024；`package/assets/` 里是 `art/` 的**逐字节副本**，由 `tools/gen.mjs` 复制，不重新编码
 
 `art/sol-pet*.png` 是 Q 版助手的素材与其中间产物：`sol-pet.png` 为品红底，`sol-pet-keyed.png` 为抠图结果，两者都是 `tools/cutout.mjs` 的输入，保留是为了整条处理链可重跑。
 
@@ -16,7 +16,7 @@
 
 生成器（`tools/*.mjs`）、主题文档与入口代码为本项目原创，MIT 协议，全文见 `LICENSE`。
 
-其中 PNG 解码、色彩采样与补白算法的实现思路，与本项目另一套主题 [xiaoke-look](https://github.com/bananaeat/xiaoke-look) 共用；那套主题的代码部分是 MIT（Copyright (c) 2026 bananaeat），本项目只借鉴了思路，没有复制其文件。
+其中 PNG 解码与色彩采样的实现思路，与本项目另一套主题 [xiaoke-look](https://github.com/bananaeat/xiaoke-look) 共用；那套主题的代码部分是 MIT（Copyright (c) 2026 bananaeat），本项目只借鉴了思路，没有复制其文件。
 
 ## 宿主
 
