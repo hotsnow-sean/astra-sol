@@ -1,0 +1,5 @@
+# 统一换行，避免 Windows 上的 CRLF 把生成物整体改写
+* text=auto eol=lf
+
+# 位图保持字节原样
+*.png binary

@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "format": "source",
+  "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol",
+  "name": "阿星与小太阳",
+  "description": "阿星（Astra）与小太阳（Sol）四套插画主题，外加一只坐在输入框边上的 Q 版小太阳。",
+  "version": "5.2.2",
+  "apiVersion": 4,
+  "engines": {
+    "lexora": ">=0.24.0"
+  },
+  "entry": "src/entry.ts",
+  "permissions": {
+    "windowEffects": true
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.astra-light",
+        "label": "阿星 · 温室午后",
+        "appearance": "light",
+        "path": "themes/astra-light.json"
+      },
+      {
+        "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.astra-dark",
+        "label": "阿星 · 星空夜",
+        "appearance": "dark",
+        "path": "themes/astra-dark.json"
+      },
+      {
+        "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.sol-light",
+        "label": "小太阳 · 书架晨光",
+        "appearance": "light",
+        "path": "themes/sol-light.json"
+      },
+      {
+        "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.sol-dark",
+        "label": "小太阳 · 灯下夜读",
+        "appearance": "dark",
+        "path": "themes/sol-dark.json"
+      }
+    ],
+    "commands": [
+      {
+        "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.reapply",
+        "title": "重新应用 Q 版助手",
+        "hidden": true
+      }
+    ],
+    "menus": [
+      {
+        "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.action",
+        "command": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.reapply",
+        "target": "extension.actions",
+        "order": 0
+      }
+    ],
+    "settings": {
+      "modules": [
+        {
+          "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.settings",
+          "title": "阿星与小太阳",
+          "order": 0
+        }
+      ],
+      "groups": [
+        {
+          "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.perch-group",
+          "module": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.settings",
+          "title": "Q 版助手",
+          "order": 0
+        }
+      ],
+      "items": [
+        {
+          "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.perch-enabled",
+          "key": "perchEnabled",
+          "group": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.perch-group",
+          "order": -1,
+          "type": "boolean",
+          "default": true,
+          "title": "显示 Q 版助手",
+          "description": "关掉后她不再出现，主题本身不受影响。"
+        },
+        {
+          "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.mascot-height",
+          "key": "mascotHeight",
+          "group": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.perch-group",
+          "order": 0,
+          "type": "number",
+          "min": 40,
+          "max": 400,
+          "default": 118,
+          "title": "形象高度（像素）",
+          "description": "图始终贴住输入框的右上角，大小只影响它有多高。"
+        },
+        {
+          "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.mascot-sink",
+          "key": "mascotSink",
+          "group": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.perch-group",
+          "order": 1,
+          "type": "number",
+          "min": -60,
+          "max": 120,
+          "default": 8,
+          "title": "压线深度（像素）",
+          "description": "素材底部是硬切口，往下沉一点，切口就盖在输入框的顶边上。调大更往下压，调小则悬空。"
+        },
+        {
+          "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.perch-dim",
+          "key": "mascotDarkDim",
+          "group": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.perch-group",
+          "order": 2,
+          "type": "select",
+          "default": "0.85",
+          "title": "深色主题下的亮度",
+          "description": "素材偏亮，浅色主题看着刚好，放在深色背景上会显得扎眼。这里只影响深色主题。",
+          "options": [
+            {
+              "label": "原样（1.0）",
+              "value": "1"
+            },
+            {
+              "label": "稍暗（0.9）",
+              "value": "0.9"
+            },
+            {
+              "label": "柔和（0.85，默认）",
+              "value": "0.85"
+            },
+            {
+              "label": "更暗（0.75）",
+              "value": "0.75"
+            },
+            {
+              "label": "很暗（0.65）",
+              "value": "0.65"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
