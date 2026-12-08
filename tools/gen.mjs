@@ -217,7 +217,12 @@ function colors(spec, paper, accentRaw, hue) {
   // back, the layer that decides secondary text (`muted`) is the sidebar. Stars
   // and other small bright motifs still cost contrast where one lands behind a
   // label, which is why the sidebar sits at 88% instead of something rounder.
-  const layer = { surface: 0.66, subtle: 0.50, composer: 0.78, user: 0.80, sidebar: 0.88, code: 0.78, codeHeader: 0.90 }
+  //
+  // `surface` is the one layer that carries cards and the workbench base at the
+  // same time; it sits just under xiaoke's 56% so the artwork still reads behind
+  // a card. `user` goes the other way: a bubble is a message, so it keeps close to
+  // opaque paper instead of turning into another window onto the painting.
+  const layer = { surface: 0.60, subtle: 0.50, composer: 0.78, user: 0.88, sidebar: 0.88, code: 0.78, codeHeader: 0.90 }
 
   // Text and panel anchors are derived from the paper, tinted toward the
   // painting's own hue so the palette reads as one family.
