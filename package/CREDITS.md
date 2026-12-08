@@ -6,11 +6,11 @@
 
 - 生成模型：**qwen-image-3.0**（作者自配的 Provider）
 - 角色设定：本项目原创
-  - **阿星（Astra）**：绿长发、花冠、成人比例；场景为温室午后与星空夜
-  - **小太阳（Sol）**：Q 版绿短发、开衫、白花发夹；场景为书架晨光与灯下夜读
-- 原始尺寸 1536×1024；`package/assets/` 里是 `art/` 的**逐字节副本**，由 `tools/gen.mjs` 复制，不重新编码
+  - **阿星（Astra）**：绿长发、花冠、成人比例；场景为午后温室窗边与星夜天文台
+  - **小太阳（Sol）**：Q 版、白发配绿蝴蝶结、开衫；场景为晴日书架畔与深夜灯下书桌
+- 原始尺寸：四张均为 1672×941（`sol-dark` 为 1671×941）；`package/assets/` 里是 `art/` 的**逐字节副本**，由 `tools/gen.mjs` 复制，不重新编码
 
-`art/sol-pet*.png` 是 Q 版助手的素材与其中间产物：`sol-pet.png` 为品红底，`sol-pet-keyed.png` 为抠图结果，两者都是 `tools/cutout.mjs` 的输入，保留是为了整条处理链可重跑。
+`art/sol-peek.png`（2000×1500，透明底）是 Q 版助手的贴件素材：`tools/pet.mjs` 按 alpha 裁边后用预乘双线性缩到 256px 宽，再内嵌进 `package/src/pet-image.ts`。原图保留在 `art/` 是为了整条处理链可重跑。
 
 ## 代码
 

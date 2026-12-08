@@ -1,6 +1,6 @@
 import type { ExtensionContext, SettingValue } from './lexora'
 
-import { PET_IMAGE } from './pet-image'
+import { PET_ASPECT, PET_IMAGE } from './pet-image'
 
 /**
  * The mascot is placed with an injected stylesheet, not a decoration view.
@@ -23,11 +23,11 @@ const STYLE_ID = 'mascot'
 
 const DEFAULTS = {
   height: 118,
-  sink: 8,
+  sink: 5,
   darkDim: 0.85,
 }
 
-// 她不是贴在输入框最右侧齐边，而是整体往左让开半个自身宽度：这样她的中线洛在输入框右边界上，
+// 她不是贴在输入框最右侧齐边，而是整体往左让开半个自身宽度：这样她的中线落在输入框右边界上，
 // 看起来是“扒在边上”，而不是“挂在边框之外”。数值单位是自身宽度的倍数。
 const LEFT_SHIFT = 0.5
 
@@ -78,12 +78,12 @@ export function activate(context: ExtensionContext) {
       : 'drop-shadow(0 2px 4px rgb(0 0 0 / 0.2))'
 
     return `
-/* Astra & Sol — Q 版助手，坐在输入框右上沿。
+/* Astra & Sol — Q 版助手，趴在输入框右上沿。
    位置全部交给浏览器：相对输入框定位，窗口宽度、右栏开合、输入框居中与否都不需要插件计算。 */
 [data-lexora-page="lexora.tasks"] .desktop-chat-composer::after {
   --as-pet-height: ${settings.height}px;
-  /* 素材没有内含宽高比以外的信息，宽度就是高度乘原图比例。 */
-  --as-pet-width: calc(var(--as-pet-height) * 586 / 817);
+  /* 宽度就是高度乘裁边后的真实比例，比例由 tools/pet.mjs 量出来写进 pet-image.ts。 */
+  --as-pet-width: calc(var(--as-pet-height) * ${PET_ASPECT.toFixed(4)});
   content: "";
   position: absolute;
   right: calc(14px + var(--as-pet-width) * ${LEFT_SHIFT});

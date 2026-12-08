@@ -4,8 +4,8 @@
   "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol",
   "name": "阿星与小太阳",
   "author": "hotsnow",
-  "description": "阿星（Astra）与小太阳（Sol）四套插画主题，外加一只坐在输入框边上的 Q 版小太阳。",
-  "version": "5.2.7",
+  "description": "阿星（Astra）与小太阳（Sol）四套插画主题，外加一只趴在输入框边上的 Q 版小太阳。",
+  "version": "5.4.0",
   "apiVersion": 4,
   "engines": {
     "lexora": ">=0.24.0"
@@ -103,9 +103,9 @@
           "type": "number",
           "min": -60,
           "max": 120,
-          "default": 8,
+          "default": 5,
           "title": "压线深度（像素）",
-          "description": "素材底部是硬切口，往下沉一点，切口就盖在输入框的顶边上。调大更往下压，调小则悬空。"
+          "description": "素材底部是她的指尖。往下沉一点，手就压在输入框的顶边上；调大更往下压，调小则悬空。"
         },
         {
           "id": "pc6eff6b536b449a5a05ecdea7dec7981.astra-sol.perch-dim",

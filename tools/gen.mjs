@@ -206,12 +206,18 @@ function sample(img) {
 
 function colors(spec, paper, accentRaw, hue) {
   const dark = spec.mode === 'dark'
-  // These paintings fill the whole window, so every surface is a scrim over
-  // the art rather than a panel beside it. The canvas stays nearly clear and
-  // each layer adds only as much paper as its own text needs — anything like
-  // the xiaoke values (canvas 22%, reading 45%) hides the painting entirely.
-  const CANVAS = 0
+  // Every painting hangs on the whole window, so the panel colour *is* the only
+  // thing between text and the artwork: each layer adds just enough paper to
+  // carry its own text, and the artwork reads through everywhere. Going as far
+  // as xiaoke's 56% surface would flood the paper with paper.
+  const CANVAS = 0.08
   const veil = total => (total - CANVAS) / (1 - CANVAS)
+  // Target opacities, before the canvas is folded in. Measured, not eyeballed:
+  // compositing the real painting under each layer and reading WCAG contrast
+  // back, the layer that decides secondary text (`muted`) is the sidebar. Stars
+  // and other small bright motifs still cost contrast where one lands behind a
+  // label, which is why the sidebar sits at 88% instead of something rounder.
+  const layer = { surface: 0.66, subtle: 0.50, composer: 0.78, user: 0.80, sidebar: 0.88, code: 0.78, codeHeader: 0.90 }
 
   // Text and panel anchors are derived from the paper, tinted toward the
   // painting's own hue so the palette reads as one family.
@@ -235,22 +241,21 @@ function colors(spec, paper, accentRaw, hue) {
 
   return {
     canvas: a(paper, CANVAS),
-    // The painting lives on the workbench area, in the empty space to the right
-    // of the message column — never behind a message body. That is why every
-    // panel and popover here can be fully opaque: nothing needs to shine
-    // through them.
-    surface: a(s1, veil(0.92)),
-    raised: a(s2, veil(0.96)),
-    subtle: a(paper, veil(0.60)),
+    surface: a(s1, veil(layer.surface)),
+    // `raised` is what the host feeds naive-ui (popovers, modals, inputs), which
+    // derives hover and border colours from it. It therefore ships opaque — a
+    // translucent popover over a painting is unreadable.
+    raised: s2,
+    subtle: a(paper, veil(layer.subtle)),
     reading: a(s2, 0),
     'reading-fg': t1,
-    composer: a(s2, veil(0.92)),
+    composer: a(s2, veil(layer.composer)),
     'composer-fg': t1,
-    'user-message': a(mix(s2, accent, 0.10), veil(0.92)),
+    'user-message': a(mix(s2, accent, 0.10), veil(layer.user)),
 
-    'app-sidebar': a(s1, veil(0.94)),
+    'app-sidebar': a(s1, veil(layer.sidebar)),
     'app-sidebar-fg': t2,
-    'workspace-sidebar': a(s1, veil(0.94)),
+    'workspace-sidebar': a(s1, veil(layer.sidebar)),
     'workspace-sidebar-fg': t2,
 
     fg: t1,
@@ -319,9 +324,9 @@ function colors(spec, paper, accentRaw, hue) {
     'inline-code': a(t1, 0.07),
     'inline-code-fg': mix(t1, accent, 0.35),
 
-    code: a(panel, veil(0.80)),
+    code: a(panel, veil(layer.code)),
     'code-fg': t1,
-    'code-header': a(dark ? lighten(panel, 0.03) : darken(panel, 0.03), veil(0.92)),
+    'code-header': a(dark ? lighten(panel, 0.03) : darken(panel, 0.03), veil(layer.codeHeader)),
     'code-border': a(t1, 0.14),
     'code-line-number': a(t3, 0.70),
 
@@ -383,27 +388,32 @@ for (const spec of THEMES) {
   const { paper, accent, hue, accentSamples } = sample(img)
   measured.push({ id: spec.id, paper, accent, accentSamples })
 
+  // Where the painting hangs.
+  //
+  // `window` covers every page *and* both sidebars and the title bar: each scene
+  // is meant to be one continuous room around the whole client, not a picture
+  // inside a frame. This only works together with the looser layer alphas above —
+  // with near-opaque panels the artwork would be visible in the workspace alone.
+  //
+  // The chibi helper is the one thing that is *not* a window material: she is
+  // injected as a pseudo element on the composer (see src/entry.ts).
+  const materials = [{
+    anchor: 'window',
+    color: paper,
+    image: `assets/${spec.asset}`,
+    size: 'cover',
+    position: [100, 50],
+    opacity: 1,
+    imageOpacity: 1,
+  }]
+
   const doc = {
     schemaVersion: 1,
     colors: colors(spec, paper, accent, hue),
     shape: { radius: { micro: 5, icon: 5, control: 7, menu: 9, 'menu-item': 5 } },
     motion: { 'state-duration': 140 },
     welcome: { text: { 'zh-CN': spec.welcome.zh, 'en-US': spec.welcome.en } },
-    // Full-window immersion: the painting fills the workspace with `cover` and
-    // is right-aligned, so the figure sits at the pane's right edge and the
-    // paper on the left is what the interface sits on. One material, no
-    // translucent surface stack.
-    materials: [
-      { anchor: 'window', color: paper },
-      {
-        anchor: 'workbench.workspace',
-        image: `assets/${spec.asset}`,
-        size: 'cover',
-        position: [100, 50],
-        opacity: 1,
-        imageOpacity: 1,
-      },
-    ],
+    materials,
   }
   writeFileSync(join(pkg, 'themes', `${spec.id}.json`), JSON.stringify(doc, null, 2) + '\n')
   contributes.push({
@@ -421,7 +431,7 @@ const manifest = {
   id: PLUGIN_ID,
   name: '阿星与小太阳',
   author: 'hotsnow',
-  description: '阿星（Astra）与小太阳（Sol）四套插画主题，外加一只坐在输入框边上的 Q 版小太阳。',
+  description: '阿星（Astra）与小太阳（Sol）四套插画主题，外加一只趴在输入框边上的 Q 版小太阳。',
   version: JSON.parse(readFileSync(join(pkg, 'extension.json'), 'utf8')).version,
   apiVersion: 4,
   engines: { lexora: '>=0.24.0' },
@@ -476,9 +486,9 @@ const manifest = {
           type: 'number',
           min: -60,
           max: 120,
-          default: 8,
+          default: 5,
           title: '压线深度（像素）',
-          description: '素材底部是硬切口，往下沉一点，切口就盖在输入框的顶边上。调大更往下压，调小则悬空。',
+          description: '素材底部是她的指尖。往下沉一点，手就压在输入框的顶边上；调大更往下压，调小则悬空。',
         },
         {
           id: `${PLUGIN_ID}.perch-dim`,

@@ -22,6 +22,12 @@ writeFileSync(
 cpSync('package/src/pet-image.ts', `${stage}/pet-image.ts`)
 
 const { activate } = await import('../.probe/check/entry.ts')
+const pet = await import('../.probe/check/pet-image.ts')
+
+if (!(pet.PET_ASPECT > 0.5 && pet.PET_ASPECT < 1.2)) {
+  console.error(`❌ PET_ASPECT 异常：${pet.PET_ASPECT}`)
+  process.exit(1)
+}
 
 let injected = null
 const listeners = []
@@ -31,7 +37,7 @@ const context = {
   extension: { id: 'pc6eff6b536b449a5a05ecdea7dec7981.astra-sol', version: '0.0.0', apiVersion: 4, executionScope: 'desktop' },
   configuration: {
     // Defaults as declared in extension.json.
-    get: async () => ({ perchEnabled: true, mascotHeight: 118, mascotSink: 8, mascotDarkDim: '0.85' }),
+    get: async () => ({ perchEnabled: true, mascotHeight: 118, mascotSink: 5, mascotDarkDim: '0.85' }),
     onChange: (listener) => { listeners.push(listener); return { dispose() {} } },
   },
   themes: {
@@ -69,9 +75,9 @@ const checks = [
   ['欢迎页隐藏', css.includes('.desktop-chat-page.is-empty') && css.includes('.has-welcome')],
   ['内嵌素材', /background-image:\s*url\("data:image\/png;base64,[A-Za-z0-9+/=]{1000,}"\)/.test(css)],
   ['不挡点击', css.includes('pointer-events: none')],
-  ['宽度由比例推出', css.includes('--as-pet-width: calc(var(--as-pet-height) * 586 / 817)')],
+  ['宽度由比例推出', css.includes(`--as-pet-width: calc(var(--as-pet-height) * ${pet.PET_ASPECT.toFixed(4)})`)],
   ['往左让半个身位', css.includes('right: calc(14px + var(--as-pet-width) * 0.5)')],
-  ['压线默认 8', css.includes('margin-bottom: -8px')],
+  ['压线默认 5', css.includes('margin-bottom: -5px')],
 ]
 
 let failed = 0
